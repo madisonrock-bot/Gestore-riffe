@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestore Riffe Multiple</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif;}
+body{background:#222;color:#fff;padding:15px;margin:0;}
+.container{max-width:750px;margin:0 auto;}
+.box{background:#333;padding:16px;border-radius:12px;margin:15px 0;}
+button{padding:10px 14px;border:none;border-radius:8px;margin:4px;cursor:pointer;font-size:15px;}
+.btnVerde{background:#28a745;color:white;}
+.btnBlu{background:#0d6efd;color:white;}
+.btnRosso{background:#dc3545;color:white;}
+.btnArancio{background:#fd7e14;color:white;}
+input,select,textarea{width:100%;padding:10px;margin:7px 0;border-radius:6px;border:none;}
+.griglia{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:15px;}
+.cella{padding:12px;text-align:center;border-radius:8px;font-weight:bold;}
+.statoLibero{background:#666;}
+.statoPrenotato{background:#b46c3c;}
+.statoVenduto{background:#994422;}
+.statoPagato{background:#208040;}
+.selezionato{outline: 4px solid #ffffff !important;}
+.filtri{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0;}
+#linkPubblico{background:white;color:black;padding:10px;border-radius:6px;}
+.imgCopertina{max-width:100%;border-radius:10px;margin:10px 0;}
+.riepilogo{background:#444;padding:12px;border-radius:8px;margin:10px 0;}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🎟️ Gestore Riffe Multiple</h1>
+
+<div class="box">
+<h2>📋 Elenco delle tue riffe</h2>
+<button class="btnVerde" onclick="creaNuovaRiffa()">➕ Crea NUOVA riffa</button>
+<select id="selettoreRiffe">
+</select>
+<button class="btnBlu" onclick="caricaRiffaSelezionata()">✅ APRI RIFFA SELEZIONATA</button>
+<button class="btnRosso" onclick="eliminaRiffa()">🗑️ Elimina riffa selezionata</button>
+</div>
+
+<div id="areaDatiRiffa" style="display:none;">
+<div class="box">
+<h2>⚙️ Impostazioni riffa</h2>
+<label>Nome riffa</label>
+<input type="text" id="nomeRiffa">
+<label>Immagine copertina (incolla URL immagine)</label>
+<input type="text" id="urlImmagine">
+<label>Prezzo biglietto €</label>
+<input type="number" step="0.01" id="prezzoBiglietto">
+<label>Numero massimo biglietti</label>
+<input type="number" id="maxBiglietti">
+<label>Data estrazione</label>
+<input type="date" id="dataEstrazione">
+<label>Metodi di pagamento</label>
+<input type="text" id="metodiPagamento">
+<button class="btnBlu" onclick="salvaImpostazioniRiffa()">💾 Salva impostazioni</button>
+</div>
+
+<div class="box">
+<h2>📊 RIEPILOGO E RICAVI</h2>
+<div class="riepilogo" id="boxRiepilogo">
+</div>
+</div>
+
+<div class="box">
+<h2>🔍 Ricerca per nome persona</h2>
+<input type="text" id="ricercaNome" placeholder="Scrivi il nome da cercare..." oninput="renderGriglia()">
+</div>
+
+<div class="box">
+<h2>✅ Azioni sui biglietti SELEZIONATI</h2>
+<p id="conteggioSelezionati">Biglietti selezionati: 0</p>
+<button class="btnBlu" onclick="modificaSingolo()">✏️ MODIFICA (solo se selezionato 1 biglietto)</button>
+<button class="btnArancio" onclick="assegnaNomeMultiplo()">✍️ ASSEGNA NOME A TUTTI I SELEZIONATI</button>
+<button class="btnVerde" onclick="cambiaStatoMultiplo('libero')">Libero</button>
+<button class="btnArancio" onclick="cambiaStatoMultiplo('prenotato')">Prenotato</button>
+<button class="btnBlu" onclick="cambiaStatoMultiplo('venduto')">Venduto</button>
+<button class="btnVerde" onclick="cambiaStatoMultiplo('pagato')">Pagato</button>
+<button class="btnRosso" onclick="svuotaSelezione()">Svuota selezione</button>
+</div>
+
+<div class="box">
+<h2>🌐 Pagina pubblica da CONDIVIDERE!</h2>
+<button class="btnArancio" onclick="generaPaginaPubblica()">🔗 Genera pagina pubblica</button>
+<div id="contenitoreLink" style="display:none;">
+<p>Copia questo codice e invialo ai partecipanti:</p>
+<textarea id="linkPubblico" readonly></textarea>
+<button class="btnVerde" onclick="copiaTesto()">📋 Copia negli appunti</button>
+</div>
+</div>
+
+<div class="box">
+<h2>🔍 Filtri griglia</h2>
+<div class="filtri">
+<button onclick="cambiaFiltro('tutto')">Tutto</button>
+<button onclick="cambiaFiltro('nonvenduto')">Non venduto</button>
+<button onclick="cambiaFiltro('venduto')">Venduto</button>
+<button onclick="cambiaFiltro('pagato')">Pagato</button>
+</div>
+</div>
+
+<div class="box">
+<h2>🎫 Griglia biglietti: TOCCA PER SELEZIONARE</h2>
+<div id="grigliaBiglietti" class="griglia">
+</div>
+</div>
+
+<div class="box">
+<h2>💾 Backup / Ripristino</h2>
+<button class="btnArancio" onclick="esportaBackup()">📥 Esporta backup completo</button>
+<button class="btnArancio" onclick="document.getElementById('fileImport').click()">📤 Importa backup</button>
+<input type="file" id="fileImport" accept=".json" style="display:none" onchange="importaBackup(event)">
+</div>
+</div>
+
+</div>
+
+<script>
+let archivioRiffe = JSON.parse(localStorage.getItem('archivioRiffe')) || [];
+let idRiffaAttiva = null;
+let filtroAttivo = 'tutto';
+let elencoSelezionati = [];
+
+function salvaArchivio(){
+localStorage.setItem('archivioRiffe', JSON.stringify(archivioRiffe));
+popolaSelettoreRiffe();
+}
+
+function popolaSelettoreRiffe(){
+const sel = document.getElementById('selettoreRiffe');
+sel.innerHTML = "";
+archivioRiffe.forEach(riffa => {
+const opt = document.createElement('option');
+opt.value = riffa.id;
+opt.innerText = riffa.nome;
+sel.appendChild(opt);
+})
+}
+
+function creaNuovaRiffa(){
+const nuovaRiffa = {
+id: Date.now().toString(),
+nome: "Nuova Riffa",
+urlImmagine:"",
+prezzo: 2.50,
+maxBiglietti:90,
+dataEstrazione:"",
+metodiPagamento:"",
+biglietti:[]
+};
+archivioRiffe.push(nuovaRiffa);
+salvaArchivio();
+idRiffaAttiva = nuovaRiffa.id;
+elencoSelezionati = [];
+caricaRiffaSelezionata();
+}
+
+function caricaRiffaSelezionata(){
+idRiffaAttiva = document.getElementById('selettoreRiffe').value;
+elencoSelezionati = [];
+if(!idRiffaAttiva) return;
+const riffa = archivioRiffe.find(r => r.id === idRiffaAttiva);
+if (!riffa.biglietti) riffa.biglietti = [];
+document.getElementById('nomeRiffa').value = riffa.nome;
+document.getElementById('urlImmagine').value = riffa.urlImmagine || "";
+document.getElementById('prezzoBiglietto').value = riffa.prezzo;
+document.getElementById('maxBiglietti').value = riffa.maxBiglietti;
+document.getElementById('dataEstrazione').value = riffa.dataEstrazione;
+document.getElementById('metodiPagamento').value = riffa.metodiPagamento;
+document.getElementById('areaDatiRiffa').style.display = "block";
+document.getElementById('contenitoreLink').style.display = "none";
+renderGriglia();
+aggiornaRiepilogo();
+}
+
+function salvaImpostazioniRiffa(){
+const riffa = archivioRiffe.find(r => r.id === idRiffaAttiva);
+riffa.nome = document.getElementById('nomeRiffa').value;
+riffa.urlImmagine = document.getElementById('urlImmagine').value;
+riffa.prezzo = parseFloat(document.getElementById('prezzoBiglietto').value);
+riffa.maxBiglietti = parseInt(document.getElementById('maxBiglietti').value);
+riffa.dataEstrazione = document.getElementById('dataEstrazione').value;
+riffa.metodiPagamento = document.getElementById('metodiPagamento').value;
+if (!riffa.biglietti) riffa.biglietti = [];
+salvaArchivio();
+renderGriglia();
+aggiornaRiepilogo();
+alert("Impostazioni salvate correttamente!");
+}
+
+function eliminaRiffa(){
+if(!confirm("Sei sicuro di voler cancellare definitivamente questa riffa?")) return;
+archivioRiffe = archivioRiffe.filter(r => r.id !== idRiffaAttiva);
+salvaArchivio();
+idRiffaAttiva = null;
+elencoSelezionati = [];
+document.getElementById('areaDatiRiffa').style.display = "none";
+}
+
+function aggiornaRiepilogo(){
+const riffa = archivioRiffe.find(r => r.id === idRiffaAttiva);
+let liberi = 0, prenotati = 0, venduti = 0, pagati = 0;
+riffa.biglietti.forEach(b => {
+if(b.stato === "libero") liberi++;
+if(b.stato === "prenotato") prenotati++;
+if(b.stato === "venduto") venduti++;
+if(b.stato === "pagato") pagati++;
+})
+const ricavoPrevisto = ((venduti + pagati) * riffa.prezzo).toFixed(2);
+const ricavoEffettivo = (pagati * riffa.prezzo).toFixed(2);
+document.getElementById("boxRiepilogo").innerHTML = `
+<p>⚪ Liberi: ${liberi}</p>
+<p>🟤 Prenotati: ${prenotati}</p>
+<p>🟫 Venduti: ${venduti}</p>
+<p>🟢 Pagati: ${pagati}</p>
+<hr>
+<p>💶 Ricavo PREVISTO (venduti + pagati): <strong>${ricavoPrevisto} €</strong></p>
+<p>✅ Ricavo EFFETTIVO (solo pagati): <strong>${ricavoEffettivo} €</strong></p>
+`;
+}
+
+function renderGriglia(){
+const riffa = archivioRiffe.find(r => r.id === idRiffaAttiva);
+if (!riffa.biglietti) riffa.biglietti = [];
+const testoRicerca = document.getElementById("ricercaNome").value.toLowerCase();
+const griglia = document.getElementById('grigliaBiglietti');
+griglia.innerHTML = "";
+for(let numero=1; numero <= riffa.maxBiglietti; numero++){
+let biglietto = riffa.biglietti.find(b => b.numero === numero);
+if(!biglietto){
+biglietto = {numero:numero,stato:"libero",nome:""};
+riffa.biglietti.push(biglietto);
+}
+
+let mostra = true;
+if(filtroAttivo === 'nonvenduto' && biglietto.stato !== 'libero') mostra = false;
+if(filtroAttivo === 'venduto' && biglietto.stato !== 'venduto') mostra = false;
+if(filtroAttivo === 'pagato' && biglietto.stato !== 'pagato') mostra = false;
+if(testoRicerca !== "" && !biglietto.nome.toLowerCase().includes(testoRicerca)) mostra = false;
+
+if(!mostra) continue;
+
+let classeStato = "statoLibero";
+if(biglietto.stato === "prenotato") classeStato = "statoPrenotato";
+if(biglietto.stato === "venduto") classeStato = "statoVenduto";
+if(biglietto.stato === "pagato") classeStato = "statoPagato";
+if(elencoSelezionati.includes(numero)) classeStato += " selezionato";
+
+const div = document.createElement('div');
+div.className = "cella " + classeStato;
+div.innerText = numero + "\n" + biglietto.nome;
+div.onclick = () => selezionaBiglietto(numero);
+griglia.appendChild(div);
+}
+document.getElementById("conteggioSelezionati").innerText = "Biglietti selezionati: " + elencoSelezionati.length;
+salvaArchivio();
+aggiornaRiepilogo();
+}
+
+function selezionaBiglietto(numeroBiglietto){
+if(elencoSelezionati.includes(numeroBiglietto)){
+elencoSelezionati = elencoSelezionati.filter(n => n !== numeroBiglietto);
+}else{
+elencoSelezionati.push(numeroBiglietto);
+}
+renderGriglia();
+}
+
+function modificaSingolo(){
+if(elencoSelezionati.length !== 1){
+alert("Devi selezionare UN SOLO biglietto per poterlo modificare!");
+return;
+}
+const numeroBiglietto = elencoSelezionati[0];
+const riffa = archivioRiffe.find(r => r.id === idRiffaAttiva);
+const biglietto = riffa.biglietti.find(b => b.numero === numeroBiglietto);
+const nuovoNome = prompt("Inserisci il nome della persona:", biglietto.nome);
+if(nuovoNome === null) return;
+biglietto.nome = nuovoNome;
+const stati = ["libero","prenotato","venduto","pagato"];
+let testoStati = "";
+stati.forEach((s,i) => testoStati += (i+1) + ") " + s + "\n");
+const sceltaStato = prompt("Scegli lo stato:\n"+testoStati, stati.indexOf(biglietto.stato)+1);
+if(sceltaStato !== null){
+biglietto.stato = stati[parseInt(sceltaStato)-1];
+}
+elencoSelezionati = [];
+salvaArchivio();
+renderGriglia();
+aggiornaRiepilogo();
+}
+
+function assegnaNomeMultiplo(){
+if(elencoSelezionati.length === 0){
+alert("Seleziona almeno un biglietto!");
+return;
+}
+const nomeDaAssegnare = prompt("Inserisci il nome da assegnare a TUTTI i biglietti selezionati:");
+if(nomeDaAssegnare === null) return;
+const riffa = archivioRiffe.find(r => r.id === idRiffaAttiva);
+elencoSelezionati.forEach(num => {
+let biglietto = riffa.biglietti.find(b => b.numero === num);
+biglietto.nome = nomeDaAssegnare;
+})
+elencoSelezionati = [];
+salvaArchivio();
+renderGriglia();
+aggiornaRiepilogo();
+}
+
+function cambiaStatoMultiplo(nuovoStato){
+const riffa = archivioRiffe.find(r => r.id === idRiffaAttiva);
+elencoSelezionati.forEach(num => {
+let biglietto = riffa.biglietti.find(b => b.numero === num);
+biglietto.stato = nuovoStato;
+})
+elencoSelezionati = [];
+salvaArchivio();
+renderGriglia();
+aggiornaRiepilogo();
+}
+
+function svuotaSelezione(){
+elencoSelezionati = [];
+renderGriglia();
+}
+
+function cambiaFiltro(tipo){
+filtroAttivo = tipo;
+renderGriglia();
+}
+
+function generaPaginaPubblica(){
+const riffa = archivioRiffe.find(r => r.id === idRiffaAttiva);
+if (!riffa.biglietti) riffa.biglietti = [];
+let htmlPubblico = `<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${riffa.nome}</title>
+<style>
+body{background:#222;color:white;font-family:Arial;max-width:700px;margin:20px auto;padding:15px;}
+img{max-width:100%;border-radius:10px;}
+.grigliaPubblica{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:20px;}
+.cellaPubblica{padding:12px;text-align:center;border-radius:8px;font-weight:bold;}
+.libero{background:#666;}
+.prenotato{background:#b46c3c;}
+.venduto{background:#994422;}
+.pagato{background:#208040;}
+</style>
+</head>
+<body>
+<h1>${riffa.nome}</h1>
+${riffa.urlImmagine ? '<img src="'+riffa.urlImmagine+'">' : ''}
+<p>💶 Prezzo biglietto: ${riffa.prezzo} €</p>
+<p>💳 Metodi di pagamento: ${riffa.metodiPagamento}</p>
+<p>📅 Data estrazione: ${riffa.dataEstrazione}</p>
+<div class="grigliaPubblica">`;
+
+for(let numero=1; numero <= riffa.maxBiglietti; numero++){
+let biglietto = riffa.biglietti.find(b => b.numero === numero);
+if(!biglietto) biglietto = {numero:numero,stato:"libero",nome:""};
+htmlPubblico += `<div class="cellaPubblica ${biglietto.stato}">${numero}<br>${biglietto.nome}</div>`;
+}
+htmlPubblico += `</div></body></html>`;
+
+document.getElementById("linkPubblico").value = htmlPubblico;
+document.getElementById("contenitoreLink").style.display = "block";
+}
+
+function copiaTesto(){
+const testo = document.getElementById("linkPubblico").value;
+navigator.clipboard.writeText(testo);
+alert("Pagina pubblica copiata negli appunti! Salvalo come pagina.html e condividilo!");
+}
+
+function esportaBackup(){
+const oggi = new Date().toISOString().split('T')[0];
+const blob = new Blob([JSON.stringify(archivioRiffe)], {type:"application/json"});
+const url = URL.createObjectURL(blob);
+const a = document.createElement("a");
+a.href = url;
+a.download = "backup_riffe_" + oggi + ".json";
+a.click();
+URL.revokeObjectURL(url);
+}
+
+function importaBackup(event){
+const file = event.target.files[0];
+const reader = new FileReader();
+reader.onload = function(){
+archivioRiffe = JSON.parse(reader.result);
+salvaArchivio();
+elencoSelezionati = [];
+alert("Backup importato!");
+}
+reader.readAsText(file);
+}
+
+popolaSelettoreRiffe();
+</script>
+</body>
+</html>
