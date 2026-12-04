@@ -26,11 +26,14 @@ input,select,textarea{width:100%;padding:10px;margin:7px 0;border-radius:6px;bor
 #linkPubblico{background:white;color:black;padding:10px;border-radius:6px;}
 .imgCopertina{max-width:100%;border-radius:10px;margin:10px 0;}
 .riepilogo{background:#444;padding:12px;border-radius:8px;margin:10px 0;}
+.avviso{background:#ffc107;color:#000;padding:10px;border-radius:8px;}
 </style>
 </head>
 <body>
 <div class="container">
 <h1>🎟️ Gestore Riffe Multiple</h1>
+
+<div class="avviso">💡 CONSIGLIO: metti sempre il filtro su <b>TUTTO</b> prima di fare selezioni multiple!</div>
 
 <div class="box">
 <h2>📋 Elenco delle tue riffe</h2>
@@ -395,13 +398,4 @@ const reader = new FileReader();
 reader.onload = function(){
 archivioRiffe = JSON.parse(reader.result);
 salvaArchivio();
-elencoSelezionati = [];
-alert("Backup importato!");
-}
-reader.readAsText(file);
-}
-
-popolaSelettoreRiffe();
-</script>
-</body>
-</html>
+elenco
