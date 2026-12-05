@@ -180,23 +180,30 @@ caricaRiffaSelezionata();
 }
 
 function caricaRiffaSelezionata(){
-  idRiffaAttiva = document.getElementById('selezioneRiffe').value;
+  const sel = document.getElementById('selezioneRiffe');
+  if(!sel) return;
+  idRiffaAttiva = sel.value;
   elencoSelezionati = [];
   if(!idRiffaAttiva) return;
   const riffa = archivioRiffe.find(r => r.id == idRiffaAttiva);
+  if (!riffa) return;
   if (!riffa.biglietti) riffa.biglietti = [];
-  document.getElementById('nomeRiffa').value = riffa.nome;
-  document.getElementById('urlImmagine').value = riffa.urlImmagine;
-  document.getElementById('prezzoBiglietto').value = riffa.prezzoBiglietto;
-  document.getElementById('maxBiglietti').value = riffa.maxBiglietti;
-  document.getElementById('dataEstrazione').value = riffa.dataEstrazione;
-  document.getElementById('metodiPagamento').value = riffa.metodiPagamento;
-  document.getElementById('areaDatiRiffa').style.display = "block";
-  document.getElementById('contenitoreLink').style.display = "none";
-  document.getElementById("boxGuida").style.display = "none";
+
+  if(document.getElementById('nomeRiffa')) document.getElementById('nomeRiffa').value = riffa.nome || "";
+  if(document.getElementById('urlImmagine')) document.getElementById('urlImmagine').value = riffa.urlImmagine || "";
+  if(document.getElementById('prezzoBiglietto')) document.getElementById('prezzoBiglietto').value = riffa.prezzoBiglietto || "";
+  if(document.getElementById('maxBiglietti')) document.getElementById('maxBiglietti').value = riffa.maxBiglietti || "";
+  if(document.getElementById('dataEstrazione')) document.getElementById('dataEstrazione').value = riffa.dataEstrazione || "";
+  if(document.getElementById('metodiPagamento')) document.getElementById('metodiPagamento').value = riffa.metodiPagamento || "";
+
+  if(document.getElementById('areaDatiRiffa')) document.getElementById('areaDatiRiffa').style.display = "block";
+  if(document.getElementById('contenitoreLink')) document.getElementById('contenitoreLink').style.display = "none";
+  if(document.getElementById("boxGuida")) document.getElementById("boxGuida").style.display = "none";
+
   renderGriglia();
   aggiornaRiepilogo();
 }
+  
 
 function salvaImpostazioniRiffa(){
 const riffa = archivioRiffe.find(r => r.id === idRiffaAttiva);
