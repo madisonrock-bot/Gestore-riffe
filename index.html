@@ -9,6 +9,20 @@
 <link rel="apple-touch-icon" href="./icon-512.png">
 <meta name="theme-color" content="#222222">
 <style>
+  .miniGuidaBasso {
+  position: fixed;
+  bottom: 15px;
+  left: 15px;
+  right: 15px;
+  background-color: #111111;
+  color: #ffffff;
+  padding:12px;
+  border-radius:12px;
+  border: 2px solid #ffdd44;
+  font-size:12px;
+  z-index:999;
+  display: none;
+}
 * {box-sizing:border-box;font-family:Arial,sans-serif;}
 body{background:#222;color:#fff;padding:15px;margin:0;}
 .container{max-width:750px;margin:0 auto;}
@@ -166,21 +180,23 @@ caricaRiffaSelezionata();
 }
 
 function caricaRiffaSelezionata(){
-idRiffaAttiva = document.getElementById('selettoreRiffe').value;
-elencoSelezionati = [];
-if(!idRiffaAttiva) return;
-const riffa = archivioRiffe.find(r => r.id === idRiffaAttiva);
-if (!riffa.biglietti) riffa.biglietti = [];
-document.getElementById('nomeRiffa').value = riffa.nome;
-document.getElementById('urlImmagine').value = riffa.urlImmagine || "";
-document.getElementById('prezzoBiglietto').value = riffa.prezzo;
-document.getElementById('maxBiglietti').value = riffa.maxBiglietti;
-document.getElementById('dataEstrazione').value = riffa.dataEstrazione;
-document.getElementById('metodiPagamento').value = riffa.metodiPagamento;
-document.getElementById('areaDatiRiffa').style.display = "block";
-document.getElementById('contenitoreLink').style.display = "none";
-renderGriglia();
-aggiornaRiepilogo();
+  idRiffaAttiva = document.getElementById('selezioneRiffe').value;
+  elencoSelezionati = [];
+  if(!idRiffaAttiva) return;
+  const riffa = archivioRiffe.find(r => r.id == idRiffaAttiva);
+  if (!riffa.biglietti) riffa.biglietti = [];
+  document.getElementById('nomeRiffa').value = riffa.nome;
+  document.getElementById('urlImmagine').value = riffa.urlImmagine;
+  document.getElementById('prezzoBiglietto').value = riffa.prezzoBiglietto;
+  document.getElementById('maxBiglietti').value = riffa.maxBiglietti;
+  document.getElementById('dataEstrazione').value = riffa.dataEstrazione;
+  document.getElementById('metodiPagamento').value = riffa.metodiPagamento;
+  document.getElementById('areaDatiRiffa').style.display = "block";
+  document.getElementById('contenitoreLink').style.display = "none";
+  // NASCONDI LA MINI GUIDA
+  document.getElementById("boxGuida").style.display = "none";
+  renderGriglia();
+  aggiornaRiepilogo();
 }
 
 function salvaImpostazioniRiffa(){
@@ -409,6 +425,16 @@ reader.readAsText(file);
 }
 
 popolaSelettoreRiffe();
+document.getElementById("boxGuida").style.display = "block";
+  
 </script>
+  <div id="boxGuida" class="miniGuidaBasso">
+📖 MINI GUIDA RAPIDA:<br>
+✅ Crea nuova riffa → salva subito<br>
+✅ Seleziona i numeri → modifica in blocco<br>
+✅ 💾 Esporta backup JSON OGNI GIORNO<br>
+✅ ⚖️ Ricorda di rispettare la normativa sulle manifestazioni a premio
+  </div>
+  
 </body>
 </html>
