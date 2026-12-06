@@ -180,7 +180,7 @@ caricaRiffaSelezionata();
 }
 
 function caricaRiffaSelezionata(){
-  const sel = document.getElementById('selezioneRiffe');
+  const sel = document.getElementById('selettoreRiffe'); // ✅ NOME GIUSTO!!!
   if(!sel) return;
   idRiffaAttiva = sel.value;
   elencoSelezionati = [];
@@ -191,7 +191,7 @@ function caricaRiffaSelezionata(){
 
   if(document.getElementById('nomeRiffa')) document.getElementById('nomeRiffa').value = riffa.nome || "";
   if(document.getElementById('urlImmagine')) document.getElementById('urlImmagine').value = riffa.urlImmagine || "";
-  if(document.getElementById('prezzoBiglietto')) document.getElementById('prezzoBiglietto').value = riffa.prezzoBiglietto || "";
+  if(document.getElementById('prezzoBiglietto')) document.getElementById('prezzoBiglietto').value = riffa.prezzo || "";
   if(document.getElementById('maxBiglietti')) document.getElementById('maxBiglietti').value = riffa.maxBiglietti || "";
   if(document.getElementById('dataEstrazione')) document.getElementById('dataEstrazione').value = riffa.dataEstrazione || "";
   if(document.getElementById('metodiPagamento')) document.getElementById('metodiPagamento').value = riffa.metodiPagamento || "";
@@ -203,6 +203,7 @@ function caricaRiffaSelezionata(){
   renderGriglia();
   aggiornaRiepilogo();
 }
+  
   
 
 function salvaImpostazioniRiffa(){
