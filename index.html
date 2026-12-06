@@ -146,10 +146,8 @@ input,select,textarea{width:100%;padding:10px;margin:7px 0;border-radius:6px;bor
 </div>
   <div class="box">
 <h2>🎫 Generatore Biglietti Conferma Acquisto</h2>
-<a href="https://METTERAI_QUI_IL_LINK_DELLA_TUA_SECONDA_PWA" target="_blank">
-<button class="btnVerde">✅ APRI GENERATORE BIGLIETTI</button>
-</a>
-<p>Apri l'app dedicata per creare e inviare le conferme di acquisto ai tuoi clienti!</p>
+<button class="btnVerde" onclick="apriGeneratoreConferma()">✅ APRI GENERATORE BIGLIETTI (dati precompilati!)</button>
+<p>Seleziona prima i biglietti del cliente, poi clicca questo pulsante!</p>
   </div>
   
 </div>
@@ -450,6 +448,45 @@ reader.readAsText(file);
 
 popolaSelettoreRiffe();
 document.getElementById("boxGuida").style.display = "block";
+
+function apriGeneratoreConferma(){
+    if(elencoSelezionati.length === 0){
+        alert("❗ Devi selezionare almeno un biglietto!");
+        return;
+    }
+    const riffa = archivioRiffe.find(r => r.id === idRiffaAttiva);
+    if(!riffa) return;
+
+    const primoNumero = elencoSelezionati[0];
+    const bigliettoEsempio = riffa.biglietti.find(b => b.numero === primoNumero);
+    const nomeCliente = bigliettoEsempio.nome;
+
+    if(!nomeCliente || nomeCliente.trim() === ""){
+        alert("❗ Devi assegnare il nome al cliente sui biglietti selezionati!");
+        return;
+    }
+
+    const stringaNumeri = elencoSelezionati.join(" - ");
+    const importoTotale = (elencoSelezionati.length * riffa.prezzo).toFixed(2) + " €";
+
+    const telefonoCliente = prompt("📞 Inserisci numero di telefono del cliente:");
+    if(telefonoCliente === null) return;
+    const descrizionePremio = prompt("🏆 Inserisci descrizione premio in palio:");
+    if(descrizionePremio === null) return;
+
+    const baseUrl = "https://madisonrock-bot.github.io/Generatore-Biglietti-Conferme/";
+    const params = new URLSearchParams({
+        riffa: riffa.nome,
+        nome: nomeCliente,
+        telefono: telefonoCliente,
+        numeri: stringaNumeri,
+        importo: importoTotale,
+        data: riffa.dataEstrazione,
+        premio: descrizionePremio
+    });
+    window.open(baseUrl + "?" + params.toString(), "_blank");
+}
+  
   
 </script>
   <div id="boxGuida" class="miniGuidaBasso">
